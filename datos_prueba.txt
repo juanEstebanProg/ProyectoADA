@@ -1,0 +1,7 @@
+id_forzado,solicitante,tipo,descripcion,fecha_iso
+0,Ana Pérez,EQUIPO,Computador no enciende,2026-08-10T09:00:00
+0,Luis Gómez,CONECTIVIDAD,Sin wifi en laboratorio 3,2026-08-10T09:15:00
+0,María Ruiz,PLATAFORMA,No puedo entrar al aula virtual,2026-08-10T09:30:00
+0,Carlos Díaz,SOFTWARE,Instalar MATLAB,2026-08-10T10:00:00
+0,Elena Torres,EQUIPO,Impresora atascada,2026-08-10T10:20:00
+0,Jorge Vargas,CONECTIVIDAD,Caída de red edificio 2,2026-08-10T10:45:00
