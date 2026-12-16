@@ -165,7 +165,8 @@ class SistemaSoporte:
     def siguiente_pendiente(self):
         """Política FIFO (orden de llegada): desencola la primera solicitud
         PENDIENTE válida y la pasa a EN_ATENCION.
-        O(1) (desencolar) + O(h) (búsqueda BST) + O(1) (el nodo está al inicio de la lista PENDIENTE por FIFO).
+        O(1) (desencolar) + O(h) (búsqueda en BST) + O(1) (eliminar_primero
+        en la lista PENDIENTE, porque FIFO garantiza que es el primero)
         """
         # Puede haber ids en la cola que ya no estén pendientes (por cancelación
         # previa); los descartamos.
@@ -177,7 +178,8 @@ class SistemaSoporte:
             if sol.estado != PENDIENTE:
                 continue
             # Transición a EN_ATENCION
-            self._retirar_de_estado(sol, PENDIENTE)
+            # FIFO garantiza que es el primer elemento de la lista PENDIENTE -> O(1)
+            self.por_estado[PENDIENTE].eliminar_primero()
             sol.estado = EN_ATENCION
             self._registrar_en_estado(sol)
             sol.historial.apilar(("ATENCION_INICIADA", EN_ATENCION))

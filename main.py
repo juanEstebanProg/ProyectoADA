@@ -179,5 +179,12 @@ if __name__ == "__main__":
         print("\nListado ordenado por ID:")
         for s in sis.listar_ordenado_por_id():
             print("  ", s)
+    elif len(sys.argv) > 1 and sys.argv[1] == "--demo-error":
+        sis = SistemaSoporte()
+        n, errs = cargar_csv(sis, "datos_error.csv")
+        print(f"Cargadas {n} solicitud(es), {len(errs)} error(es) reportado(s):")
+        for nl, msg in errs:
+            print(f"  línea {nl}: {msg}")
+        print("Resumen:", sis.resumen())
     else:
         menu()

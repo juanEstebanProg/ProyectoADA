@@ -176,6 +176,17 @@ class ListaEnlazada:
             actual = actual.sig
         return False
 
+    def eliminar_primero(self):
+        """Elimina y devuelve el primer valor de la lista. O(1)."""
+        if self.cabeza is None:
+            return None
+        valor = self.cabeza.valor
+        self.cabeza = self.cabeza.sig
+        if self.cabeza is None:
+            self.cola = None
+        self._tam -= 1
+        return valor    
+
     def recorrer(self):
         actual = self.cabeza
         while actual is not None:
