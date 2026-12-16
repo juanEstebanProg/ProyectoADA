@@ -116,8 +116,10 @@ def menu():
 
             elif op == "12":
                 ruta = input("Ruta CSV (ej. datos_prueba.csv): ").strip()
-                n = cargar_csv(sis, ruta)
+                n, errs = cargar_csv(sis, ruta)
                 print(f"  [OK] {n} solicitud(es) cargadas.")
+                for nl, msg in errs:
+                    print(f"  [!] línea {nl}: {msg}")
 
             elif op == "0":
                 print("Hasta luego.")
@@ -130,37 +132,41 @@ def menu():
 
 def cargar_csv(sis, ruta):
     """Formato: id_forzado(0=auto),solicitante,tipo,descripcion,fecha_iso
-    Permite omitir id_forzado y fecha. Devuelve número de cargadas."""
+    Líneas con # y el encabezado se ignoran. Una fila mala no aborta la carga:
+    se salta y se reporta. Devuelve (cargadas, errores) con errores = [(linea, msg)]."""
     n = 0
+    errs = []
     with open(ruta, newline="", encoding="utf-8") as f:
-        reader = csv.reader(f)
-        for fila in reader:
+        for nl, fila in enumerate(csv.reader(f), start=1):
             if not fila or fila[0].startswith("#"):
                 continue
-            # saltar encabezado
             if fila[0].strip().lower() == "id_forzado":
                 continue
-            id_forzado = int(fila[0]) if len(fila) > 0 and fila[0].strip() not in ("", "0") else None
-            solicitante = fila[1].strip()
-            tipo = fila[2].strip().upper()
-            descripcion = fila[3].strip()
-            fecha = None
-            if len(fila) > 4 and fila[4].strip():
-                try:
-                    fecha = datetime.fromisoformat(fila[4].strip())
-                except ValueError:
-                    fecha = None
-            sis.registrar(solicitante, tipo, descripcion, id_forzado=id_forzado, fecha_hora=fecha)
-            n += 1
-    return n
+            try:
+                if len(fila) < 4:
+                    raise ValueError("faltan columnas (mínimo 4)")
+                ids = fila[0].strip()
+                idf = None if ids in ("", "0") else int(ids)
+                fecha = None
+                if len(fila) > 4 and fila[4].strip():
+                    try:
+                        fecha = datetime.fromisoformat(fila[4].strip())
+                    except ValueError:
+                        raise ValueError(f"fecha inválida: {fila[4].strip()}")
+                sis.registrar(fila[1].strip(), fila[2].strip().upper(),
+                              fila[3].strip(), id_forzado=idf, fecha_hora=fecha)
+                n += 1
+            except ValueError as e:
+                errs.append((nl, str(e)))
+    return n, errs
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--demo":
         # Demostración no interactiva con datos de prueba
         sis = SistemaSoporte()
-        n = cargar_csv(sis, "datos_prueba.csv")
-        print(f"Cargadas {n} solicitudes.")
+        n, errs = cargar_csv(sis, "datos_prueba.csv")
+        print(f"Cargadas {n} solicitudes ({len(errs)} con error).")
         print("Resumen:", sis.resumen())
         print("\nAtender 3 pendientes (FIFO):")
         for _ in range(3):

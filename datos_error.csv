@@ -1,0 +1,14 @@
+id_forzado,solicitante,tipo,descripcion,fecha_iso
+# casos limite y de error: se espera 4 cargadas y 8 errores
+10,Ana Pérez,EQUIPO,Id forzado válido,2026-08-11T08:00:00
+10,Luis Gómez,SOFTWARE,Id duplicado,2026-08-11T08:05:00
+abc,Mario Rey,EQUIPO,Id no numérico,2026-08-11T08:10:00
+0,Sofía León,IMPRESORA,Tipo inválido,2026-08-11T08:15:00
+0,,EQUIPO,Solicitante vacío,2026-08-11T08:20:00
+0,Pedro Sol,OTRO,
+0,Eva Mar,PLATAFORMA,Fecha mala,no-es-fecha
+-5,Ivo Paz,OTRO,Id negativo,2026-08-11T08:30:00
+0,Rita Gil,conectividad,Tipo en minúscula,2026-08-11T08:35:00
+0,Tomás Vera,OTRO,Sin fecha
+0,Nina Cruz,SOFTWARE,Fecha vacía,
+0,Solo Dos

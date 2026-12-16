@@ -16,9 +16,7 @@ TRANSICIONES_VALIDAS = {
     CANCELADA:   set(),
 }
 
-TIPOS_VALIDOS = {
-    "EQUIPO", "CONECTIVIDAD", "PLATAFORMA", "SOFTWARE", "OTRO"
-}
+TIPOS_VALIDOS = ("EQUIPO", "CONECTIVIDAD", "PLATAFORMA", "SOFTWARE", "OTRO")
 
 
 class Solicitud:
@@ -84,10 +82,11 @@ class SistemaSoporte:
         - Valida tipo.
         - Valida id (si forzado, no duplicado).
         - Inserta en BST y en la lista de PENDIENTE y en la cola FIFO.
-        Complejidad: O(log n) promedio (BST) + O(1) (cola y lista).
+        Complejidad: O(h) del BST (h = altura) + O(1) (cola y lista).
+        Con ids crecientes el BST queda degenerado: h = n, o sea O(n) peor caso.
         """
         if tipo not in TIPOS_VALIDOS:
-            raise ValueError(f"Tipo inválido: {tipo}. Válidos: {sorted(TIPOS_VALIDOS)}")
+            raise ValueError(f"Tipo inválido: {tipo}. Válidos: {', '.join(TIPOS_VALIDOS)}")
         if not solicitante or not solicitante.strip():
             raise ValueError("Solicitante vacío")
         if not descripcion or not descripcion.strip():
@@ -116,14 +115,14 @@ class SistemaSoporte:
         return sol
 
     def consultar(self, id_):
-        """Consulta por id. O(log n) promedio."""
+        """Consulta por id. O(h): O(log n) si está balanceado, O(n) si degenera."""
         if not isinstance(id_, int):
             return None
         return self.por_id.buscar(id_)
 
     def cambiar_estado(self, id_, nuevo_estado):
         """Cambia el estado respetando transiciones válidas.
-        O(log n) (búsqueda) + O(n) (eliminación en lista y cola).
+        O(h) (búsqueda) + O(n) (eliminación en lista y cola).
         """
         if nuevo_estado not in (PENDIENTE, EN_ATENCION, RESUELTA, CANCELADA):
             raise ValueError(f"Estado inválido: {nuevo_estado}")
@@ -153,7 +152,7 @@ class SistemaSoporte:
         return sol
 
     def cancelar(self, id_):
-        """Cancela una solicitud no resuelta ni cancelada. O(log n)+O(n)."""
+        """Cancela una solicitud no resuelta ni cancelada. O(h)+O(n)."""
         sol = self.por_id.buscar(id_)
         if sol is None:
             raise ValueError(f"Solicitud inexistente: {id_}")
@@ -166,7 +165,7 @@ class SistemaSoporte:
     def siguiente_pendiente(self):
         """Política FIFO (orden de llegada): desencola la primera solicitud
         PENDIENTE válida y la pasa a EN_ATENCION.
-        O(1) promedio (desencolar) + O(log n) (actualización BST) + O(n) (listas).
+        O(1) (desencolar) + O(h) (búsqueda BST) + O(1) (el nodo está al inicio de la lista PENDIENTE por FIFO).
         """
         # Puede haber ids en la cola que ya no estén pendientes (por cancelación
         # previa); los descartamos.
